@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory - Restaurant Management</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f6fa;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .navbar h1 { font-size: 2rem; }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .alert {
+            background: linear-gradient(135deg, #ff9a56 0%, #ff6b6b 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .alert h3 { margin-bottom: 10px; }
+        .alert ul { margin-left: 20px; }
+
+        .inventory-table {
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .inventory-table th, .inventory-table td {
+            padding: 15px;
+            text-align: left;
+        }
+
+        .inventory-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        .inventory-table td {
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .low-stock-row {
+            background-color: #fff3cd;
+        }
+
+        .stock-input {
+            width: 80px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+
+        .update-btn {
+            background: #3498db;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .update-btn:hover {
+            background: #2980b9;
+        }
+
+        .stock-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .stock-high {
+            background: #d4edda;
+            color: #27ae60;
+        }
+
+        .stock-low {
+            background: #f8d7da;
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>📊 Inventory Management</h1>
+        <a href="/">← Back to Dashboard</a>
+    </div>
+
+    <div class="container">
+        {% if low_stock %}
+        <div class="alert">
+            <h3>⚠️ Low Stock Alert!</h3>
+            <p>Following items have less than 5 units remaining:</p>
+            <ul>
+                {% for item in low_stock %}
+                <li><strong>{{ item.name }}</strong> - Only {{ item.stock }} left</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <table class="inventory-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Item Name</th>
+                    <th>Category</th>
+                    <th>Current Stock</th>
+                    <th>Status</th>
+                    <th>Update Stock</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr class="{% if item.stock < 5 %}low-stock-row{% endif %}">
+                    <td>{{ item.id }}</td>
+                    <td><strong>{{ item.name }}</strong></td>
+                    <td>{{ item.category }}</td>
+                    <td>{{ item.stock }} units</td>
+                    <td>
+                        {% if item.stock >= 5 %}
+                        <span class="stock-badge stock-high">✅ In Stock</span>
+                        {% else %}
+                        <span class="stock-badge stock-low">⚠️ Low Stock</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="/update_stock/{{ item.id }}">
+                            <input type="number" name="stock" value="{{ item.stock }}" min="0" class="stock-input">
+                            <button type="submit" class="update-btn">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

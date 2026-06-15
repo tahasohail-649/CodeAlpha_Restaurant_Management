@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - Restaurant Management</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f6fa;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .navbar h1 { font-size: 2rem; }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .menu-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .menu-card:hover { transform: translateY(-5px); }
+
+        .menu-card h3 { color: #333; margin-bottom: 10px; }
+        .category {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #e0e7ff;
+            color: #667eea;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+        .price { font-size: 1.8rem; font-weight: bold; color: #667eea; margin: 10px 0; }
+        .stock { color: #27ae60; margin-bottom: 15px; }
+        .stock.low { color: #e74c3c; }
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+        .delete-btn:hover { background: #c0392b; }
+
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .form-card h2 { margin-bottom: 20px; color: #333; }
+        .form-group {
+            margin-bottom: 15px;
+            display: inline-block;
+            width: calc(25% - 10px);
+            margin-right: 10px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .form-group { width: 100%; margin-right: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>📋 Our Menu</h1>
+        <a href="/">← Back to Dashboard</a>
+    </div>
+
+    <div class="container">
+        <div class="menu-grid">
+            {% for item in items %}
+            <div class="menu-card">
+                <span class="category">{{ item.category }}</span>
+                <h3>{{ item.name }}</h3>
+                <div class="price">₹{{ item.price }}</div>
+                <div class="stock {% if item.stock < 5 %}low{% endif %}">
+                    📦 Stock: {{ item.stock }} units
+                </div>
+                <a href="/delete_menu_item/{{ item.id }}" class="delete-btn" onclick="return confirm('Delete this item?')">🗑️ Delete</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="form-card">
+            <h2>➕ Add New Menu Item</h2>
+            <form method="POST" action="/add_menu_item">
+                <div class="form-group">
+                    <label>Item Name</label>
+                    <input type="text" name="name" required placeholder="e.g., Butter Chicken">
+                </div>
+                <div class="form-group">
+                    <label>Price (₹)</label>
+                    <input type="number" step="0.01" name="price" required placeholder="e.g., 299">
+                </div>
+                <div class="form-group">
+                    <label>Stock</label>
+                    <input type="number" name="stock" required placeholder="e.g., 10">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <input type="text" name="category" placeholder="e.g., Main Course">
+                </div>
+                <button type="submit" class="submit-btn">➕ Add Item</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
